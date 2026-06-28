@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloom CRM Prácticas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo" style="display:flex;justify-content:center;align-items:center;padding:10px 0;"><img src="logo.svg" alt="Bloom CRM" style="height:72px;width:auto;display:block;"></div></div></div>
+      <div>
+        <h1>Bloom CRM</h1>
+        <p>Prácticas</p>
+      </div>
+    </div>
+
+    <nav>
+      <button class="active" data-view="dashboard">⌂ Dashboard</button>
+      <button data-view="empresas">🏢 Empresas</button>
+      <button data-view="empresa360">🧭 Empresa 360</button>
+      <button data-view="contactos">👥 Contactos</button>
+      <button data-view="seguimiento">📞 Seguimiento</button>
+      <button data-view="emails">✉️ Emails</button>
+      <button data-view="tareas">✅ Tareas</button>
+      <button data-view="alumnos">🎓 Alumnos</button>
+      <button data-view="pipelineAlumnos">🧑‍🎓 Pipeline alumnos</button>
+      <button data-view="convenios">🤝 Convenios</button>
+      <button data-view="documentos">📎 Documentos</button>
+      <button data-view="kanban">▦ Kanban CRM</button>
+      <button data-view="calendario">📅 Próximas acciones</button>
+      <button data-view="agenda">🗓️ Agenda semanal</button>
+      <button data-view="historial">🕘 Historial</button>
+      
+      <button data-view="reportes">📊 Reportes</button>
+<button data-view="ajustes">⚙ Ajustes</button>
+    </nav>
+
+    <div class="sidebar-summary">
+      <p class="eyebrow">Resumen rápido</p>
+      <strong id="sidebarPending">0</strong>
+      <span>empresas pendientes de contacto</span>
+    </div>
+  </aside>
+
+  <main class="app">
+    <header class="topbar">
+      <button class="menu" id="menuBtn">☰</button>
+      <div>
+        <b id="viewTitle">Dashboard</b>
+        <span>Las Palmas de Gran Canaria · CRM FCT</span>
+      </div>
+      <div class="top-actions">
+        <input id="globalSearch" placeholder="Buscar empresa, sector, contacto..." />
+        <button id="newCompanyBtn">＋ Nueva empresa</button>
+        <button id="exportBtn">Exportar</button><button id="reportCsvBtn">Informe CSV</button><button id="reportPdfBtn">Informe PDF</button><span id="saveStatus" class="save-status">Guardado local</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Bloom CRM Prácticas</p>
+        <h2>CRM práctico para coordinar empresas, alumnado y convenios.</h2>
+        <p>Controla contactos, próximas acciones, plazas, tutores, ciclos recomendados y documentación.</p>
+        <div id="sectorChips" class="chips"></div>
+      </div>
+      <div class="hero-actions">
+        <button id="quickFollowBtn">＋ Seguimiento</button>
+        <button id="csvBtn">Exportar CSV</button>
+        <button data-view-jump="kanban">Ver Kanban</button>
+      </div>
+    </section>
+
+    <section id="dashboard" class="view active">
+      <section class="welcome-panel card" id="welcomePanel">
+        <div>
+          <p class="eyebrow">Bienvenida</p>
+          <h2>Empieza en 3 pasos.</h2>
+          <p class="welcome-copy">Añade una empresa, registra el primer seguimiento y crea o adjunta el convenio cuando avance la conversación.</p>
+        </div>
+        <div class="welcome-steps">
+          <button data-view-jump="empresas"><strong>1</strong><span>Añadir empresa</span></button>
+          <button data-view-jump="seguimiento"><strong>2</strong><span>Registrar seguimiento</span></button>
+          <button data-view-jump="convenios"><strong>3</strong><span>Crear convenio</span></button>
+        </div>
+      </section>
+      <section id="alertsTop" class="notification-grid"></section>
+      <div class="stats clickable-stats" id="stats"></div>
+      <section class="card empty-note" id="emptyNote">
+        <p class="eyebrow">Base limpia</p>
+        <h3>Empieza añadiendo empresas manualmente según contacto real.</h3>
+        <p>No se incluye ninguna empresa precargada. Así evitas datos inventados y trabajas solo con información confirmada.</p>
+        <div class="company-toolbar"><button id="emptyAddCompany">＋ Añadir primera empresa</button><button data-view-jump="empresas">Ir a Empresas</button></div>
+      </section>
+      <section class="card backup-panel" id="backupPanel">
+        <p class="eyebrow">Copias y datos</p>
+        <div class="backup-actions">
+          <button id="backupExportBtn">Descargar backup JSON</button>
+          <button id="backupImportBtn">Restaurar backup</button>
+          <button id="backupCsvBtn">Exportar empresas CSV</button>
+          <button id="backupReportBtn">Informe PDF</button>
+          <input id="backupImportInput" type="file" accept="application/json" hidden />
+        </div>
+      </section>
+      <div class="quick-grid">
+        <button data-view-jump="empresas">🏢 Empresas</button>
+        <button data-view-jump="contactos">👥 Contactos</button>
+        <button data-view-jump="seguimiento">📞 Seguimiento</button>
+        <button data-view-jump="emails">✉️ Emails</button>
+        <button data-view-jump="tareas">✅ Tareas</button>
+        <button data-view-jump="alumnos">🎓 Alumnos</button>
+        <button data-view-jump="convenios">🤝 Convenios</button>
+        <button data-view-jump="calendario">📅 Calendario</button>
+        <button data-view-jump="historial">🕘 Historial</button>
+      </div>
+      <div class="grid-2">
+        <section class="card">
+          <div class="section-head">
+            <div><p class="eyebrow">Empresas prioritarias</p><h3>Contactar primero</h3></div>
+            <button data-view-jump="empresas">Ver todas</button>
+          </div>
+          <div id="priorityCompanies" class="list"></div>
+        </section>
+
+        <section class="card">
+          <div class="section-head">
+            <div><p class="eyebrow">Alertas</p><h3>Próximas acciones</h3></div>
+            <button data-view-jump="calendario">Calendario</button>
+          </div>
+          <div id="alertsList" class="list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="empresas" class="view">
+      <div class="page-title">
+        <p>Empresas</p>
+        <h2>CRM filtrable por sector.</h2>
+      </div>
+      <section class="card">
+        <div class="filters">
+          <select id="sectorFilter"></select>
+          <select id="statusFilter">
+            <option value="Todos">Todos los estados</option>
+            <option>nueva</option><option>contactar</option><option>contactada</option><option>interesada</option><option>convenio</option><option>activa</option><option>descartada</option>
+          </select>
+          <select id="priorityFilter">
+            <option value="Todos">Todas las prioridades</option>
+            <option>alta</option><option>media</option><option>baja</option>
+          </select>
+        </div>
+        <div class="company-toolbar">
+          <label class="file-label compact">Importar CSV/Excel<input id="csvCompanyInput" type="file" accept=".csv,.txt,.xls,.xlsx" /></label>
+          <button id="downloadCsvTemplateBtn">Descargar plantilla CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Empresa</th><th>Sector</th><th>Ciudad</th><th>Prácticas</th><th>Estado</th><th>Prioridad</th><th>Ciclos</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="companyTable"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="detail-grid">
+        <div class="card" id="companyDetail"></div>
+        <div class="card">
+          <p class="eyebrow">Timeline</p>
+          <h3>Interacciones</h3>
+          <div id="companyTimeline" class="list"></div>
+        </div>
+      </section>
+    </section>
+
+
+
+    <section id="contactos" class="view">
+      <div class="page-title">
+        <p>Contactos por empresa</p>
+        <h2>Personas clave y roles.</h2>
+        <span>Guarda RRHH, tutor/a, administración, dirección u otros contactos vinculados a cada empresa.</span>
+      </div>
+      <section class="card">
+        <form id="contactForm" class="form-grid">
+          <select id="contactCompany"></select>
+          <input id="contactName" placeholder="Nombre contacto" required />
+          <select id="contactRole"><option>RRHH</option><option>Tutor/a empresa</option><option>Administración</option><option>Dirección</option><option>Otro</option></select>
+          <input id="contactPhone" placeholder="Teléfono" />
+          <input id="contactEmail" placeholder="Email" />
+          <input id="contactNotes" placeholder="Notas" />
+          <button>Añadir contacto</button>
+        </form>
+      </section>
+      <section class="card">
+        <div class="filters">
+          <input id="contactSearch" placeholder="Buscar contacto, empresa, email, teléfono..." />
+          <select id="contactCompanyFilter"></select>
+        </div>
+      </section>
+      <div id="contactsGrid" class="cards"></div>
+    </section>
+
+    <section id="emails" class="view">
+      <div class="page-title">
+        <p>Plantillas de email</p>
+        <h2>Copiar mensajes en un clic.</h2>
+        <span>Genera emails de primer contacto, seguimiento, envío de convenio y recordatorio de firma.</span>
+      </div>
+      <section class="card">
+        <div class="form-grid">
+          <select id="emailCompany"></select>
+          <select id="emailContact"></select>
+          <select id="emailTemplate">
+            <option value="primer">Primer contacto</option>
+            <option value="seguimiento">Seguimiento</option>
+            <option value="convenio">Enviar convenio</option>
+            <option value="firma">Recordatorio firma</option>
+          </select>
+          <button id="generateEmailBtn">Generar email</button>
+        </div>
+      </section>
+      <section class="card">
+        <input id="emailSubject" placeholder="Asunto" />
+        <textarea id="emailBody" placeholder="Aquí aparecerá la plantilla..."></textarea>
+        <div class="company-toolbar">
+          <button id="copyEmailBtn">Copiar email</button>
+          <button id="mailtoBtn">Abrir en correo</button>
+          <button id="saveEmailFollowBtn">Guardar como seguimiento</button>
+        </div>
+      </section>
+    </section>
+
+    <section id="seguimiento" class="view">
+      <div class="page-title">
+        <p>Seguimiento</p>
+        <h2>Historial comercial funcional.</h2>
+        <span>Registra llamadas, emails, visitas y reuniones. Filtra por empresa, tipo o próximas acciones pendientes.</span>
+      </div>
+
+      <section class="card">
+        <form id="followForm" class="form-grid">
+          <input type="date" id="followDate" required />
+          <select id="followCompany"></select>
+          <select id="followType">
+            <option>llamada</option><option>email</option><option>visita</option><option>reunión</option><option>LinkedIn</option>
+          </select>
+          <select id="followResultStatus">
+            <option>pendiente</option><option>positivo</option><option>sin respuesta</option><option>requiere seguimiento</option><option>cerrado</option>
+          </select>
+          <input id="followResult" placeholder="Resultado / resumen" />
+          <input id="followNext" placeholder="Próxima acción" />
+          <input type="date" id="followNextDate" />
+          <input id="followOwner" placeholder="Responsable" />
+          <button>Añadir seguimiento</button>
+        </form>
+      </section>
+
+      <section class="card follow-toolbar">
+        <input id="followSearch" placeholder="Buscar en seguimientos..." />
+        <select id="followCompanyFilter"></select>
+        <select id="followTypeFilter">
+          <option value="Todos">Todos los tipos</option>
+          <option>llamada</option><option>email</option><option>visita</option><option>reunión</option><option>LinkedIn</option>
+        </select>
+        <select id="followPendingFilter">
+          <option value="Todos">Todas las acciones</option>
+          <option value="pendientes">Solo pendientes</option>
+          <option value="vencidas">Vencidas</option>
+          <option value="semana">Próximos 7 días</option>
+        </select>
+      </section>
+
+      <div class="follow-layout">
+        <section class="card">
+          <div class="section-head">
+            <div><p class="eyebrow">Timeline</p><h3>Interacciones registradas</h3></div>
+            <button id="clearFollowFilters">Limpiar filtros</button>
+          </div>
+          <div id="followTimeline" class="timeline"></div>
+        </section>
+
+        <aside class="card">
+          <p class="eyebrow">Resumen</p>
+          <h3>Seguimiento</h3>
+          <div id="followSummary" class="follow-summary"></div>
+        </aside>
+      </div>
+    </section>
+
+
+    <section id="tareas" class="view">
+      <div class="page-title"><p>Tareas</p><h2>Acciones internas del CRM.</h2><span>Crea tareas, asígnalas a empresas, arrástralas entre estados y prioriza el trabajo semanal.</span></div>
+
+      <section class="card">
+        <form id="taskForm" class="form-grid">
+          <input id="taskTitle" placeholder="Nueva tarea..." required />
+          <select id="taskCompany"></select>
+          <select id="taskPriority"><option>alta</option><option>media</option><option>baja</option></select>
+          <input id="taskOwner" placeholder="Responsable" />
+          <input id="taskDue" type="date" />
+          <button>Añadir tarea</button>
+        </form>
+      </section>
+
+      <div id="taskBoard" class="task-board"></div>
+    </section>
+
+    <section id="alumnos" class="view">
+      <div class="page-title"><p>Alumnos</p><h2>Asignación de prácticas.</h2></div>
+      <section class="card">
+        <form id="studentForm" class="form-grid">
+          <input id="studentName" placeholder="Nombre" required />
+          <input id="studentCycle" placeholder="Ciclo" />
+          <input id="studentCourse" placeholder="Curso" />
+          <input id="studentAvailability" placeholder="Disponibilidad" />
+          <select id="studentCompany"></select>
+          <select id="studentStatus"><option>sin asignar</option><option>propuesta</option><option>entrevista</option><option>prácticas</option><option>finalizado</option></select>
+          <button>Añadir alumno</button>
+        </form>
+      </section>
+      <div id="studentsGrid" class="cards"></div>
+    </section>
+
+
+    <section id="convenios" class="view">
+      <div class="page-title">
+        <p>Convenios</p>
+        <h2>Documentación para enviar y guardar firmada.</h2>
+        <span>Sube modelos en PDF/Word, guarda versiones firmadas y descarga los documentos desde la ficha del convenio.</span>
+      </div>
+
+      <section class="card">
+        <form id="agreementForm" class="form-grid">
+          <select id="agreementCompany"></select>
+          <input id="agreementCenter" placeholder="Centro educativo" />
+          <input type="date" id="agreementStart" />
+          <input type="date" id="agreementEnd" />
+          <input id="agreementTutorCompany" placeholder="Tutor empresa" />
+          <input id="agreementTutorCenter" placeholder="Tutor centro" />
+          <select id="agreementDocs"><option>pendiente</option><option>borrador</option><option>enviado</option><option>firmado</option><option>caducado</option></select>
+          <label class="file-label">PDF/Word para enviar
+            <input id="agreementDraftFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+          </label>
+          <label class="file-label">PDF/Word firmado
+            <input id="agreementSignedFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+          </label>
+          <div class="doc-checklist">
+            <label><input id="docCheckConvenioEnviado" type="checkbox" /> Convenio enviado</label>
+            <label><input id="docCheckFirmado" type="checkbox" /> Firmado</label>
+            <label><input id="docCheckDni" type="checkbox" /> DNI/NIE</label>
+            <label><input id="docCheckSeguro" type="checkbox" /> Seguro</label>
+            <label><input id="docCheckAnexo" type="checkbox" /> Anexo</label>
+            <label><input id="docCheckPlan" type="checkbox" /> Plan formativo</label>
+            <label><input id="docCheckProteccion" type="checkbox" /> Protección de datos</label>
+          </div>
+          <button>Añadir convenio</button>
+        </form>
+      </section>
+
+      <section class="card agreement-tools">
+        <button id="agreementTemplateBtn">＋ Crear convenio borrador</button>
+        <button id="downloadTemplateBtn">Descargar plantilla TXT</button>
+        <button data-view-jump="empresas">Ver empresas</button>
+      </section>
+
+      <div id="agreementsGrid" class="cards"></div>
+    </section>
+
+
+    <section id="kanban" class="view">
+      <div class="page-title"><p>Kanban CRM</p><h2>Seguimiento por estado.</h2></div>
+      <div id="kanbanBoard" class="kanban"></div>
+    </section>
+
+
+    <section id="calendario" class="view">
+      <div class="page-title"><p>Calendario mensual</p><h2>Llamadas, reuniones, tareas y convenios.</h2></div>
+      <section class="card calendar-controls">
+        <button id="prevMonthBtn">← Mes anterior</button>
+        <h3 id="calendarMonthTitle"></h3>
+        <button id="nextMonthBtn">Mes siguiente →</button>
+      </section>
+      <div id="monthCalendar" class="month-calendar"></div>
+      <div id="calendarList" class="cards"></div>
+    </section>
+
+
+
+    <section id="historial" class="view">
+      <div class="page-title"><p>Historial automático</p><h2>Cronología de cambios.</h2></div>
+      <section class="card">
+        <div class="filters">
+          <input id="historySearch" placeholder="Buscar en historial..." />
+          <select id="historyTypeFilter">
+            <option value="Todos">Todos</option>
+            <option>empresa</option><option>seguimiento</option><option>tarea</option><option>alumno</option><option>convenio</option><option>documento</option><option>email</option>
+          </select>
+        </div>
+      </section>
+      <div id="historyList" class="cards"></div>
+    </section>
+
+
+    <section id="empresa360" class="view">
+      <div class="page-title"><p>Empresa 360</p><h2>Ficha avanzada de empresa.</h2><span>Datos, contactos, seguimientos, tareas, convenios, alumnos, documentos e historial.</span></div>
+      <section class="card"><div class="filters"><select id="company360Select"></select><button id="company360EditBtn">Editar empresa</button><button id="company360FollowBtn">Añadir seguimiento</button><button id="company360TaskBtn">Crear tarea</button></div></section>
+      <section class="card"><div class="tabs" id="companyTabs"><button class="active" data-company-tab="datos">Datos</button><button data-company-tab="contactos">Contactos</button><button data-company-tab="seguimientos">Seguimientos</button><button data-company-tab="tareas">Tareas</button><button data-company-tab="convenios">Convenios</button><button data-company-tab="alumnos">Alumnos</button><button data-company-tab="documentos">Documentos</button><button data-company-tab="historial">Historial</button></div><div id="company360Content" class="tab-content"></div></section>
+    </section>
+    <section id="pipelineAlumnos" class="view">
+      <div class="page-title"><p>Pipeline alumnos</p><h2>Mini CRM de alumnado.</h2><span>Arrastra alumnos entre estados y edita tutor, fechas, evaluación y documentos.</span></div>
+      <div id="studentPipeline" class="task-board"></div>
+    </section>
+    <section id="agenda" class="view">
+      <div class="page-title"><p>Agenda semanal</p><h2>Llamadas, reuniones y tareas de la semana.</h2></div>
+      <section class="card calendar-controls"><button id="prevWeekBtn">← Semana anterior</button><h3 id="weekTitle"></h3><button id="nextWeekBtn">Semana siguiente →</button></section>
+      <div id="weekAgenda" class="week-agenda"></div>
+    </section>
+    <section id="historial" class="view">
+      <div class="page-title"><p>Historial automático</p><h2>Cronología de cambios.</h2></div>
+      <section class="card"><div class="filters"><input id="historySearch" placeholder="Buscar en historial..." /><select id="historyTypeFilter"><option value="Todos">Todos</option><option>empresa</option><option>seguimiento</option><option>tarea</option><option>alumno</option><option>convenio</option><option>documento</option><option>email</option><option>usuario</option></select></div></section>
+      <div id="historyList" class="cards"></div>
+    </section>
+    <section id="ajustes" class="view">
+      <div class="page-title"><p>Ajustes</p><h2>Copia de seguridad.</h2></div>
+      <section class="card settings"><h3>Base de datos real / Supabase</h3><p>La app sigue funcionando con index.html y LocalStorage. Puedes descargar el esquema SQL para migrarla a Supabase y usarla desde varios ordenadores.</p><input id="supabaseUrl" placeholder="URL Supabase" /><input id="supabaseAnon" placeholder="Anon key" />
+        <button id="syncSupabaseBtn">Sincronizar con Supabase</button>
+        <button id="loadSupabaseBtn">Cargar desde Supabase</button><button id="saveSupabaseBtn">Guardar configuración Supabase</button><button id="downloadSchemaBtn">Descargar schema SQL</button><hr style="border:0;border-top:1px solid var(--line);width:100%;margin:12px 0;">
+        <button id="importBtn">Importar JSON</button>
+        <input id="importInput" type="file" accept="application/json" hidden />
+        <button id="resetBtn">Reiniciar datos</button>
+        <button id="darkBtn">Modo noche</button>
+        <p>Todo se guarda automáticamente en este navegador usando LocalStorage, incluidos los documentos PDF/Word adjuntos. Exporta una copia JSON para moverlo a otro ordenador.</p>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="companyDialog">
+    <form method="dialog" id="companyForm">
+      <h3 id="dialogTitle">Nueva empresa</h3>
+      <div class="dialog-grid">
+        <input id="f_nombre_empresa" placeholder="Nombre empresa" required />
+        <input id="f_sector" placeholder="Sector" />
+        <input id="f_subsector" placeholder="Subsector" />
+        <input id="f_ciudad" placeholder="Ciudad" />
+        <input id="f_isla" placeholder="Isla" />
+        <input id="f_web" placeholder="Web" />
+        <input id="f_fuente" placeholder="Fuente" />
+        <select id="f_acepta_practicas"><option>sí</option><option>no</option><option>por confirmar</option></select>
+        <input id="f_tipo_practicas" placeholder="Tipo prácticas" />
+        <input id="f_ciclos_recomendados" placeholder="Ciclos recomendados" />
+        <input id="f_plazas_disponibles" type="number" min="0" placeholder="Plazas disponibles" />
+        <input id="f_tutor_asignado" placeholder="Tutor asignado" />
+        <input id="f_contacto_nombre" placeholder="Contacto nombre" />
+        <input id="f_contacto_email" placeholder="Contacto email" />
+        <input id="f_contacto_telefono" placeholder="Contacto teléfono" />
+        <select id="f_estado_crm"><option>nueva</option><option>contactar</option><option>contactada</option><option>interesada</option><option>convenio</option><option>activa</option><option>descartada</option></select>
+        <select id="f_prioridad"><option>alta</option><option>media</option><option>baja</option></select>
+      </div>
+      <textarea id="f_notas" placeholder="Notas"></textarea>
+      <menu>
+        <button value="cancel" type="button" id="cancelCompany">Cancelar</button>
+        <button id="deleteCompany" type="button">Eliminar</button>
+        <button id="saveCompany">Guardar</button>
+      </menu>
+    </form>
+  </dialog>
+
+
+
+  <dialog id="followDialog">
+    <form method="dialog" id="followEditForm">
+      <h3>Editar seguimiento</h3>
+      <div class="dialog-grid">
+        <input type="date" id="editFollowDate" />
+        <select id="editFollowCompany"></select>
+        <select id="editFollowType"><option>llamada</option><option>email</option><option>visita</option><option>reunión</option><option>LinkedIn</option></select>
+        <select id="editFollowResultStatus"><option>pendiente</option><option>positivo</option><option>sin respuesta</option><option>requiere seguimiento</option><option>cerrado</option></select>
+        <input id="editFollowResult" placeholder="Resultado" />
+        <input id="editFollowNext" placeholder="Próxima acción" />
+        <input type="date" id="editFollowNextDate" />
+        <input id="editFollowOwner" placeholder="Responsable" />
+      </div>
+      <menu>
+        <button type="button" id="cancelFollowEdit">Cancelar</button>
+        <button type="button" id="deleteFollowBtn">Eliminar</button>
+        <button id="saveFollowEdit">Guardar</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="taskDialog">
+    <form method="dialog" id="taskEditForm">
+      <h3>Editar tarea</h3>
+      <div class="dialog-grid">
+        <input id="editTaskTitle" placeholder="Título" />
+        <select id="editTaskCompany"></select>
+        <select id="editTaskPriority"><option>alta</option><option>media</option><option>baja</option></select>
+        <input id="editTaskOwner" placeholder="Responsable" />
+        <input id="editTaskDue" type="date" />
+        <select id="editTaskStatus"><option>pendiente</option><option>en progreso</option><option>hecha</option></select>
+      </div>
+      <textarea id="editTaskNotes" placeholder="Notas"></textarea>
+      <menu>
+        <button type="button" id="cancelTaskEdit">Cancelar</button>
+        <button type="button" id="deleteTaskBtn">Eliminar</button>
+        <button id="saveTaskEdit">Guardar</button>
+      </menu>
+    </form>
+  </dialog>
+
+
+
+  <dialog id="studentDialog">
+    <form method="dialog" id="studentEditForm">
+      <h3>Editar alumno</h3>
+      <div class="dialog-grid">
+        <input id="editStudentName" placeholder="Nombre" />
+        <input id="editStudentCycle" placeholder="Ciclo" />
+        <input id="editStudentCourse" placeholder="Curso" />
+        <input id="editStudentAvailability" placeholder="Disponibilidad" />
+        <select id="editStudentCompany"></select>
+        <select id="editStudentStatus"><option>sin asignar</option><option>propuesta</option><option>entrevista</option><option>prácticas</option><option>finalizado</option></select>
+        <input id="editStudentTutor" placeholder="Tutor/a" />
+        <input id="editStudentStart" type="date" />
+        <input id="editStudentEnd" type="date" />
+        <select id="editStudentEvaluation"><option>pendiente</option><option>apto</option><option>no apto</option><option>excelente</option></select>
+        <label class="file-label">Documento alumno<input id="editStudentFile" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" /></label>
+      </div>
+      <textarea id="editStudentNotes" placeholder="Notas y evaluación"></textarea>
+      <menu><button type="button" id="cancelStudentEdit">Cancelar</button><button type="button" id="deleteStudentBtn">Eliminar</button><button id="saveStudentEdit">Guardar</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="agreementDialog">
+    <form method="dialog" id="agreementEditForm">
+      <h3>Editar convenio</h3>
+      <div class="dialog-grid">
+        <select id="editAgreementCompany"></select>
+        <input id="editAgreementCenter" placeholder="Centro educativo" />
+        <input type="date" id="editAgreementStart" />
+        <input type="date" id="editAgreementEnd" />
+        <input id="editAgreementTutorCompany" placeholder="Tutor empresa" />
+        <input id="editAgreementTutorCenter" placeholder="Tutor centro" />
+        <div class="doc-checklist">
+          <label><input id="editDocCheckConvenioEnviado" type="checkbox" /> Convenio enviado</label>
+          <label><input id="editDocCheckFirmado" type="checkbox" /> Firmado</label>
+          <label><input id="editDocCheckDni" type="checkbox" /> DNI/NIE</label>
+          <label><input id="editDocCheckSeguro" type="checkbox" /> Seguro</label>
+          <label><input id="editDocCheckAnexo" type="checkbox" /> Anexo</label>
+          <label><input id="editDocCheckPlan" type="checkbox" /> Plan formativo</label>
+          <label><input id="editDocCheckProteccion" type="checkbox" /> Protección de datos</label>
+        </div>
+        <select id="editAgreementDocs"><option>pendiente</option><option>borrador</option><option>enviado</option><option>firmado</option><option>caducado</option></select>
+        <label class="file-label">Reemplazar documento para enviar
+          <input id="editAgreementDraftFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+        </label>
+        <label class="file-label">Reemplazar documento firmado
+          <input id="editAgreementSignedFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+        </label>
+      </div>
+      <menu>
+        <button type="button" id="cancelAgreementEdit">Cancelar</button>
+        <button type="button" id="deleteAgreementBtn">Eliminar</button>
+        <button id="saveAgreementEdit">Guardar</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <div id="toast"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+</body>
+</html>
