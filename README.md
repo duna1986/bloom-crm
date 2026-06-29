@@ -1,59 +1,26 @@
-# Bloom CRM v16 — Fix GitHub Pages + Supabase
+# Bloom CRM v17 — Auto carga nube en móvil
 
-Esta versión corrige el problema típico de GitHub Pages cuando la app local sí guarda en Supabase pero la publicada no:
+Esta versión soluciona el caso más común:
 
-- añade cache busting a `style.css?v=16` y `script.js?v=16`
-- usa conexión directa REST a Supabase con `fetch`
-- no depende de que el CDN de supabase-js cargue correctamente
-- añade botón de diagnóstico de nube en Ajustes
+- En ordenador tienes datos.
+- En móvil aparece vacío porque el móvil no tiene LocalStorage.
+- Ahora, si el dispositivo está vacío, intenta cargar automáticamente la copia de Supabase.
 
-## Debes subir a GitHub estos archivos reemplazando los anteriores
+## Qué hacer
 
-- index.html
-- style.css
-- script.js
-- logo.svg si lo usas
+1. En el ordenador, abre Bloom CRM.
+2. Pulsa **Guardar en nube**.
+3. Espera a que diga **Nube guardada**.
+4. Abre la web en el móvil.
+5. Espera 1-2 segundos. Si está vacío, pulsa **Cargar nube**.
 
-Después abre tu web y haz hard refresh:
+## Si sigue vacío
 
-- Windows: Ctrl + F5
-- Mac: Cmd + Shift + R
+Ve a Supabase → Table Editor → `bloom_crm_backups`.
 
-## Tabla necesaria en Supabase
+Debe existir una fila con:
 
-```sql
-create table if not exists bloom_crm_backups (
-  id text primary key,
-  data jsonb not null,
-  updated_at timestamptz default now()
-);
+- `id`: `local-main`
+- `data`: con tus empresas dentro
 
-alter table bloom_crm_backups enable row level security;
-
-create policy "public read bloom crm backup"
-on bloom_crm_backups
-for select
-to anon
-using (true);
-
-create policy "public insert bloom crm backup"
-on bloom_crm_backups
-for insert
-to anon
-with check (true);
-
-create policy "public update bloom crm backup"
-on bloom_crm_backups
-for update
-to anon
-using (true)
-with check (true);
-```
-
-## Probar
-
-1. Abre la web publicada en GitHub Pages.
-2. Ve a Ajustes.
-3. Pulsa “Diagnóstico nube”.
-4. Si dice OK, vuelve al dashboard y pulsa “Guardar en nube”.
-5. En otro dispositivo pulsa “Cargar nube”.
+Si no existe esa fila, significa que el ordenador no llegó a guardar en Supabase.

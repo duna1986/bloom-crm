@@ -1529,3 +1529,110 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
+
+
+/* ===== v17 auto cloud load for mobile/first device ===== */
+const BLOOM_BACKUP_ID = "local-main";
+
+async function bloomHasCloudData() {
+  try {
+    const url = state.supabase?.url || DEFAULT_SUPABASE_URL;
+    const key = state.supabase?.anon || DEFAULT_SUPABASE_ANON;
+    const response = await fetch(`${url}/rest/v1/bloom_crm_backups?id=eq.${BLOOM_BACKUP_ID}&select=id`, {
+      headers: { "apikey": key, "Authorization": `Bearer ${key}`, "Accept": "application/json" }
+    });
+    if (!response.ok) return false;
+    const rows = await response.json();
+    return Array.isArray(rows) && rows.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+async function bloomAutoLoadCloudIfEmpty() {
+  const localHasData =
+    (state.empresas && state.empresas.length) ||
+    (state.alumnos && state.alumnos.length) ||
+    (state.convenios && state.convenios.length) ||
+    (state.seguimientos && state.seguimientos.length) ||
+    (state.tareas && state.tareas.length);
+
+  if (localHasData) return;
+
+  const url = state.supabase?.url || DEFAULT_SUPABASE_URL;
+  const key = state.supabase?.anon || DEFAULT_SUPABASE_ANON;
+  if (!url || !key) return;
+
+  try {
+    bloomSetCloudStatus?.("Buscando nube...", "warn");
+    const data = await supabaseRestLoadBackup();
+    if (data) {
+      state = data;
+      if (!state.supabase) state.supabase = { url, anon: key };
+      localStorage.setItem(KEY, JSON.stringify(state));
+      render();
+      bloomSetCloudStatus?.("Nube cargada", "ok");
+      toast("Datos cargados automáticamente desde Supabase");
+    } else {
+      bloomSetCloudStatus?.("Nube vacía", "warn");
+    }
+  } catch (error) {
+    console.error("Auto cloud load failed", error);
+    bloomSetCloudStatus?.("No se pudo cargar nube", "error");
+  }
+}
+
+// Override REST helpers with fixed backup ID and clearer errors
+supabaseRestUpsertBackup = async function() {
+  const url = state.supabase?.url || DEFAULT_SUPABASE_URL;
+  const key = state.supabase?.anon || DEFAULT_SUPABASE_ANON;
+  if (!url || !key) throw new Error("Supabase no configurado");
+
+  const response = await fetch(`${url}/rest/v1/bloom_crm_backups`, {
+    method: "POST",
+    headers: {
+      "apikey": key,
+      "Authorization": `Bearer ${key}`,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=representation"
+    },
+    body: JSON.stringify({
+      id: BLOOM_BACKUP_ID,
+      data: state,
+      updated_at: new Date().toISOString()
+    })
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Supabase save failed ${response.status}: ${text}`);
+  }
+};
+
+supabaseRestLoadBackup = async function() {
+  const url = state.supabase?.url || DEFAULT_SUPABASE_URL;
+  const key = state.supabase?.anon || DEFAULT_SUPABASE_ANON;
+  if (!url || !key) throw new Error("Supabase no configurado");
+
+  const response = await fetch(`${url}/rest/v1/bloom_crm_backups?id=eq.${BLOOM_BACKUP_ID}&select=data`, {
+    method: "GET",
+    headers: {
+      "apikey": key,
+      "Authorization": `Bearer ${key}`,
+      "Accept": "application/json"
+    }
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Supabase load failed ${response.status}: ${text}`);
+  }
+
+  const rows = await response.json();
+  return rows?.[0]?.data || null;
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(bloomAutoLoadCloudIfEmpty, 900);
+});
