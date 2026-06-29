@@ -1428,3 +1428,104 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelector("#openImportGuideBtn")?.addEventListener("click", () => document.querySelector("#importGuideDialog")?.showModal());
   bloomSetCloudStatus(state.supabase?.url ? "Nube configurada" : "Local", state.supabase?.url ? "ok" : "warn");
 });
+
+
+/* ===== v16 GitHub Pages Supabase REST fix ===== */
+async function supabaseRestUpsertBackup() {
+  const url = state.supabase?.url || DEFAULT_SUPABASE_URL;
+  const key = state.supabase?.anon || DEFAULT_SUPABASE_ANON;
+  if (!url || !key) throw new Error("Supabase no configurado");
+
+  const response = await fetch(`${url}/rest/v1/bloom_crm_backups`, {
+    method: "POST",
+    headers: {
+      "apikey": key,
+      "Authorization": `Bearer ${key}`,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=minimal"
+    },
+    body: JSON.stringify({
+      id: "local-main",
+      data: state,
+      updated_at: new Date().toISOString()
+    })
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Supabase save failed ${response.status}: ${text}`);
+  }
+}
+
+async function supabaseRestLoadBackup() {
+  const url = state.supabase?.url || DEFAULT_SUPABASE_URL;
+  const key = state.supabase?.anon || DEFAULT_SUPABASE_ANON;
+  if (!url || !key) throw new Error("Supabase no configurado");
+
+  const response = await fetch(`${url}/rest/v1/bloom_crm_backups?id=eq.local-main&select=data`, {
+    method: "GET",
+    headers: {
+      "apikey": key,
+      "Authorization": `Bearer ${key}`,
+      "Accept": "application/json"
+    }
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Supabase load failed ${response.status}: ${text}`);
+  }
+
+  const rows = await response.json();
+  return rows?.[0]?.data || null;
+}
+
+// Override cloud functions to avoid CDN/cache issues on GitHub Pages
+syncToSupabase = async function(silent=false) {
+  try {
+    bloomSetCloudStatus?.("Sincronizando...", "warn");
+    await supabaseRestUpsertBackup();
+    bloomSetCloudStatus?.("Nube guardada", "ok");
+    if (!silent) toast("Datos guardados en Supabase");
+  } catch (error) {
+    console.error(error);
+    bloomSetCloudStatus?.("Error nube", "error");
+    if (!silent) toast("Error guardando en Supabase. Revisa tabla/policies.");
+  }
+};
+
+loadFromSupabase = async function() {
+  try {
+    bloomSetCloudStatus?.("Cargando nube...", "warn");
+    const data = await supabaseRestLoadBackup();
+    if (data) {
+      state = data;
+      localStorage.setItem(KEY, JSON.stringify(state));
+      render();
+      bloomSetCloudStatus?.("Nube cargada", "ok");
+      toast("Datos cargados desde Supabase");
+    } else {
+      bloomSetCloudStatus?.("Sin copia nube", "warn");
+      toast("No hay datos guardados todavía");
+    }
+  } catch (error) {
+    console.error(error);
+    bloomSetCloudStatus?.("Error nube", "error");
+    toast("Error cargando Supabase. Revisa tabla/policies.");
+  }
+};
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelector("#diagnoseCloudBtn")?.addEventListener("click", async () => {
+    try {
+      await supabaseRestUpsertBackup();
+      toast("Diagnóstico OK: GitHub puede escribir en Supabase");
+      alert("Diagnóstico OK: la página puede escribir en Supabase.");
+    } catch (error) {
+      console.error(error);
+      alert("Error nube: " + error.message + "\n\nComprueba que la tabla bloom_crm_backups existe y que las policies permiten anon insert/update/select.");
+    }
+  });
+});

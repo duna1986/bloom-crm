@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bloom CRM Prácticas</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=16" />
 </head>
 <body>
   <div class="ambient"></div>
@@ -442,7 +442,7 @@
       <div class="page-title"><p>Ajustes</p><h2>Copia de seguridad.</h2></div>
       <section class="card settings"><h3>Base de datos real / Supabase</h3><p>La app sigue funcionando con index.html y LocalStorage. Puedes descargar el esquema SQL para migrarla a Supabase y usarla desde varios ordenadores.</p><input id="supabaseUrl" placeholder="URL Supabase" /><input id="supabaseAnon" placeholder="Anon key" />
         <button id="syncSupabaseBtn">Sincronizar con Supabase</button>
-        <button id="loadSupabaseBtn">Cargar desde Supabase</button><button id="saveSupabaseBtn">Guardar configuración Supabase</button><button id="downloadSchemaBtn">Descargar schema SQL</button><hr style="border:0;border-top:1px solid var(--line);width:100%;margin:12px 0;">
+        <button id="loadSupabaseBtn">Cargar desde Supabase</button><button id="saveSupabaseBtn">Guardar configuración Supabase</button><button id="downloadSchemaBtn">Descargar schema SQL</button><button id="diagnoseCloudBtn">Diagnóstico nube</button><hr style="border:0;border-top:1px solid var(--line);width:100%;margin:12px 0;">
         <button id="importBtn">Importar JSON</button>
         <input id="importInput" type="file" accept="application/json" hidden />
         <button id="resetBtn">Reiniciar datos</button>
@@ -608,6 +608,6 @@ plazas → plazas_disponibles</div>
   <div id="toast"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=16"></script>
 </body>
 </html>
