@@ -75,6 +75,19 @@
     </section>
 
     <section id="dashboard" class="view active">
+      <section class="card cloud-panel" id="cloudPanel">
+        <div>
+          <p class="eyebrow">Guardado en la nube</p>
+          <h3>Sincroniza tus datos entre dispositivos</h3>
+          <p>Configura Supabase una vez. Después podrás guardar y cargar empresas, documentos, tareas, convenios y seguimientos desde cualquier dispositivo.</p>
+        </div>
+        <div class="cloud-actions">
+          <button id="cloudSetupBtn">Configurar nube</button>
+          <button id="cloudSyncNowBtn">Guardar en nube</button>
+          <button id="cloudLoadNowBtn">Cargar nube</button>
+          <span id="cloudStatus">Local</span>
+        </div>
+      </section>
       <section class="welcome-panel card" id="welcomePanel">
         <div>
           <p class="eyebrow">Bienvenida</p>
@@ -153,7 +166,7 @@
           </select>
         </div>
         <div class="company-toolbar">
-          <label class="file-label compact">Importar CSV/Excel<input id="csvCompanyInput" type="file" accept=".csv,.txt,.xls,.xlsx" /></label>
+          <label class="file-label compact">Importar Excel/CSV<input id="csvCompanyInput" type="file" accept=".csv,.txt,.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" /></label><button id="openImportGuideBtn">Columnas aceptadas</button>
           <button id="downloadCsvTemplateBtn">Descargar plantilla CSV</button>
         </div>
         <div class="table-wrap">
@@ -571,8 +584,30 @@
     </form>
   </dialog>
 
+  
+  <dialog id="importGuideDialog">
+    <form method="dialog">
+      <h3>Importar Excel/CSV</h3>
+      <p class="disabled-note">Puedes subir .xlsx, .xls o .csv. El sistema reconoce columnas aunque tengan nombres parecidos.</p>
+      <div class="schema-box">Columnas recomendadas:
+nombre_empresa, sector, subsector, ciudad, isla, web, fuente,
+acepta_practicas, tipo_practicas, ciclos_recomendados,
+plazas_disponibles, tutor_asignado, contacto_nombre,
+contacto_email, contacto_telefono, estado_crm, prioridad, notas
+
+Equivalencias aceptadas:
+empresa / nombre / nombre empresa → nombre_empresa
+telefono / teléfono / tel → contacto_telefono
+correo / email / mail → contacto_email
+ciclos → ciclos_recomendados
+plazas → plazas_disponibles</div>
+      <menu><button>Cerrar</button></menu>
+    </form>
+  </dialog>
+
   <div id="toast"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

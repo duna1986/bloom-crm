@@ -2,6 +2,8 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const KEY = "bloom_crm_practicas_v8_persistente";
+const DEFAULT_SUPABASE_URL = "https://wmvalzkkoivfwhhwhplw.supabase.co";
+const DEFAULT_SUPABASE_ANON = "sb_publishable_fH2h9fGmXxTT5b9LMCfeQg_80RawgWH";
 
 const uid = () => crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2);
 
@@ -20,7 +22,7 @@ const seed = {
   calendarMonth: new Date().toISOString().slice(0,7),
   night: false,
   weekStart: new Date().toISOString().slice(0,10),
-  supabase: null
+  supabase: { url: DEFAULT_SUPABASE_URL, anon: DEFAULT_SUPABASE_ANON }
 };
 
 let state = loadState();
@@ -48,7 +50,7 @@ function loadState() {
       weekStart: saved.weekStart || new Date().toISOString().slice(0,10),
       calendarMonth: saved.calendarMonth || new Date().toISOString().slice(0,7),
       weekStart: saved.weekStart || new Date().toISOString().slice(0,10),
-      supabase: saved.supabase || null,
+      supabase: saved.supabase || { url: DEFAULT_SUPABASE_URL, anon: DEFAULT_SUPABASE_ANON },
     };
   } catch {
     return structuredClone(seed);
@@ -1225,6 +1227,10 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#backupCsvBtn")?.addEventListener("click", exportCSV);
   $("#backupReportBtn")?.addEventListener("click", exportReportPDF);
 
+
+  if ($("#supabaseUrl")) $("#supabaseUrl").value = state.supabase?.url || DEFAULT_SUPABASE_URL;
+  if ($("#supabaseAnon")) $("#supabaseAnon").value = state.supabase?.anon || DEFAULT_SUPABASE_ANON;
+
   render();
 });
 
@@ -1233,3 +1239,192 @@ function today(){ return new Date().toISOString().slice(0,10); }
 function datePlus(days){ return new Date(Date.now()+days*86400000).toISOString().slice(0,10); }
 function escapeHtml(value){ return String(value??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
 function escapeAttr(value){ return escapeHtml(value).replaceAll("`","&#096;"); }
+
+
+/* ===== v14 cloud + Excel import patch ===== */
+let bloomCloudTimer = null;
+
+function bloomSetCloudStatus(text, cls="") {
+  const el = document.querySelector("#cloudStatus");
+  if (!el) return;
+  el.textContent = text;
+  el.className = cls;
+}
+
+function bloomCloudClient() {
+  if (!state.supabase?.url || !state.supabase?.anon || !window.supabase) return null;
+  return window.supabase.createClient(state.supabase.url, state.supabase.anon);
+}
+
+const bloomOriginalSaveState = saveState;
+saveState = function() {
+  bloomOriginalSaveState();
+  bloomScheduleCloudSync();
+};
+
+function bloomScheduleCloudSync() {
+  if (!state.supabase?.url || !state.supabase?.anon) {
+    bloomSetCloudStatus("Local", "warn");
+    return;
+  }
+  clearTimeout(bloomCloudTimer);
+  bloomSetCloudStatus("Pendiente de nube", "warn");
+  bloomCloudTimer = setTimeout(() => syncToSupabase(true), 1500);
+}
+
+async function syncToSupabase(silent=false) {
+  const client = bloomCloudClient();
+  if (!client) {
+    bloomSetCloudStatus("Configura nube", "warn");
+    if (!silent) toast("Configura Supabase en Ajustes");
+    return;
+  }
+  try {
+    bloomSetCloudStatus("Sincronizando...", "warn");
+    const payload = { id: "local-main", data: state, updated_at: new Date().toISOString() };
+    const { error } = await client.from("bloom_crm_backups").upsert(payload);
+    if (error) throw error;
+    bloomSetCloudStatus("Nube guardada", "ok");
+    if (!silent) toast("Datos guardados en Supabase");
+  } catch (error) {
+    console.error(error);
+    bloomSetCloudStatus("Error nube", "error");
+    if (!silent) toast("Error Supabase. Crea la tabla bloom_crm_backups.");
+  }
+}
+
+async function loadFromSupabase() {
+  const client = bloomCloudClient();
+  if (!client) {
+    bloomSetCloudStatus("Configura nube", "warn");
+    toast("Configura Supabase en Ajustes");
+    return;
+  }
+  try {
+    bloomSetCloudStatus("Cargando nube...", "warn");
+    const { data, error } = await client.from("bloom_crm_backups").select("data").eq("id","local-main").single();
+    if (error) throw error;
+    if (data?.data) {
+      state = data.data;
+      localStorage.setItem(KEY, JSON.stringify(state));
+      render();
+      bloomSetCloudStatus("Nube cargada", "ok");
+      toast("Datos cargados desde Supabase");
+    }
+  } catch (error) {
+    console.error(error);
+    bloomSetCloudStatus("Sin copia nube", "error");
+    toast("No hay copia en Supabase o falta la tabla");
+  }
+}
+
+function saveSupabaseConfig() {
+  state.supabase = {
+    url: document.querySelector("#supabaseUrl")?.value.trim() || "",
+    anon: document.querySelector("#supabaseAnon")?.value.trim() || "",
+    savedAt: new Date().toISOString()
+  };
+  localStorage.setItem(KEY, JSON.stringify(state));
+  bloomSetCloudStatus(state.supabase.url ? "Nube configurada" : "Local", state.supabase.url ? "ok" : "warn");
+  toast("Configuración Supabase guardada");
+}
+
+function downloadSchemaSQL() {
+  const schema = `create table if not exists bloom_crm_backups (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([schema], { type: "text/sql" }));
+  a.download = "bloom-crm-supabase-schema.sql";
+  a.click();
+}
+
+function normalizeHeaderV14(value) {
+  return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+}
+function pickV14(raw, names) {
+  const map = {};
+  Object.keys(raw).forEach(k => map[normalizeHeaderV14(k)] = raw[k]);
+  for (const name of names) {
+    const value = map[normalizeHeaderV14(name)];
+    if (value !== undefined && value !== null && String(value).trim() !== "") return String(value).trim();
+  }
+  return "";
+}
+function normalizeCompanyRowV14(raw) {
+  const estado = normalizeHeaderV14(pickV14(raw, ["estado_crm","estado crm","estado","fase"]));
+  const prioridad = normalizeHeaderV14(pickV14(raw, ["prioridad","priority"]));
+  return {
+    nombre_empresa: pickV14(raw, ["nombre_empresa","nombre empresa","empresa","nombre","company","razon social","razón social"]),
+    sector: pickV14(raw, ["sector","actividad","categoria","categoría"]),
+    subsector: pickV14(raw, ["subsector","sub sector","especialidad"]),
+    ciudad: pickV14(raw, ["ciudad","municipio","localidad"]) || "Las Palmas de Gran Canaria",
+    isla: pickV14(raw, ["isla"]) || "Gran Canaria",
+    web: pickV14(raw, ["web","website","url","pagina web","página web"]),
+    fuente: pickV14(raw, ["fuente","origen"]) || "Excel/CSV",
+    acepta_practicas: pickV14(raw, ["acepta_practicas","acepta practicas","acepta prácticas","practicas","prácticas"]) || "por confirmar",
+    tipo_practicas: pickV14(raw, ["tipo_practicas","tipo practicas","tipo prácticas","tipo"]),
+    ciclos_recomendados: pickV14(raw, ["ciclos_recomendados","ciclos recomendados","ciclos","fp","formacion","formación"]),
+    plazas_disponibles: Number(pickV14(raw, ["plazas_disponibles","plazas disponibles","plazas","vacantes"]) || 0),
+    tutor_asignado: pickV14(raw, ["tutor_asignado","tutor asignado","tutor","responsable"]),
+    contacto_nombre: pickV14(raw, ["contacto_nombre","contacto nombre","contacto","persona contacto","persona de contacto"]),
+    contacto_email: pickV14(raw, ["contacto_email","contacto email","email","correo","mail","e-mail"]),
+    contacto_telefono: pickV14(raw, ["contacto_telefono","contacto telefono","contacto teléfono","telefono","teléfono","tel","phone","movil","móvil"]),
+    estado_crm: ["nueva","contactar","contactada","interesada","convenio","activa","descartada"].includes(estado) ? estado : "nueva",
+    prioridad: ["alta","media","baja"].includes(prioridad) ? prioridad : "media",
+    notas: pickV14(raw, ["notas","observaciones","comentarios","nota"])
+  };
+}
+async function importCompaniesCSV(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    let rows = [];
+    const name = file.name.toLowerCase();
+    if ((name.endsWith(".xlsx") || name.endsWith(".xls")) && window.XLSX) {
+      const buffer = await file.arrayBuffer();
+      const workbook = XLSX.read(buffer, { type: "array" });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      rows = XLSX.utils.sheet_to_json(sheet, { defval: "" });
+    } else {
+      const text = await file.text();
+      const parsed = parseCSV(text);
+      const headers = parsed[0] || [];
+      rows = parsed.slice(1).map(row => {
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = row[i] || "");
+        return obj;
+      });
+    }
+    let imported = 0, skipped = 0;
+    rows.forEach(raw => {
+      const company = normalizeCompanyRowV14(raw);
+      if (!company.nombre_empresa) { skipped++; return; }
+      const duplicate = state.empresas.some(e => e.nombre_empresa.trim().toLowerCase() === company.nombre_empresa.trim().toLowerCase());
+      if (duplicate) { skipped++; return; }
+      state.empresas.unshift({ id: uid(), ...company });
+      imported++;
+    });
+    logHistory("empresa", `Importación Excel/CSV: ${imported} empresas añadidas, ${skipped} omitidas`, "Importación");
+    event.target.value = "";
+    render();
+    toast(`Importadas ${imported} empresas. Omitidas ${skipped}.`);
+  } catch (error) {
+    console.error(error);
+    toast("No se pudo importar. Revisa el Excel/CSV.");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelector("#cloudSetupBtn")?.addEventListener("click", () => { showView("ajustes"); document.querySelector("#supabaseUrl")?.focus(); });
+  document.querySelector("#cloudSyncNowBtn")?.addEventListener("click", () => syncToSupabase(false));
+  document.querySelector("#cloudLoadNowBtn")?.addEventListener("click", loadFromSupabase);
+  document.querySelector("#syncSupabaseBtn")?.addEventListener("click", () => syncToSupabase(false));
+  document.querySelector("#loadSupabaseBtn")?.addEventListener("click", loadFromSupabase);
+  document.querySelector("#saveSupabaseBtn")?.addEventListener("click", saveSupabaseConfig);
+  document.querySelector("#downloadSchemaBtn")?.addEventListener("click", downloadSchemaSQL);
+  document.querySelector("#openImportGuideBtn")?.addEventListener("click", () => document.querySelector("#importGuideDialog")?.showModal());
+  bloomSetCloudStatus(state.supabase?.url ? "Nube configurada" : "Local", state.supabase?.url ? "ok" : "warn");
+});

@@ -527,3 +527,15 @@ input,select,textarea{
   .company360-hero{grid-template-columns:1fr}
   .week-agenda{grid-template-columns:1fr}
 }
+
+/* v14 cloud + Excel */
+.cloud-panel{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin-bottom:18px;background:linear-gradient(135deg,rgba(255,249,251,.86),rgba(255,227,234,.72))}
+.cloud-panel h3{font-family:Georgia,serif;font-size:32px;font-weight:500}
+.cloud-panel p:not(.eyebrow){color:var(--clay);line-height:1.6;margin-top:6px}
+.cloud-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+.cloud-actions button{background:rgba(255,209,220,.75);color:var(--cocoa)}
+#cloudStatus{display:inline-flex;border-radius:999px;padding:10px 12px;background:rgba(255,249,251,.8);border:1px solid var(--line);color:var(--clay);font-size:12px;font-weight:900}
+#cloudStatus.ok{color:#267045;background:#dff5e7}
+#cloudStatus.warn{color:#7a5d15;background:#fff1ba}
+#cloudStatus.error{color:#984040;background:#ffd4d4}
+@media(max-width:900px){.cloud-panel{grid-template-columns:1fr}.cloud-actions{justify-content:flex-start}}
